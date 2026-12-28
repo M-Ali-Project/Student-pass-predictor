@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Will this student pass?</title>
+<style>
+:root{--bg:#f1f0fb;--card:#fff;--ink:#16183d;--soft:#62668a;--line:#e3e2f3;--acc:#6c4cf1;--ok:#14a56d;--no:#f0524a;--hero1:#1a1c4d;--hero2:#4a2fc7;--sh:rgba(40,30,120,.12)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1024;--card:#191b3a;--ink:#eceeff;--soft:#9ea3cc;--line:#2a2d57;--acc:#9a85ff;--ok:#43d9a0;--no:#ff827a;--hero1:#14153a;--hero2:#33229b;--sh:rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,.big{font-family:Sora,system-ui,sans-serif}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;padding:2rem 1.2rem 6.5rem}
+.wrap{max-width:66rem;margin:auto}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;margin:0 0 .5rem;font-weight:800}
+.hero p{margin:0;max-width:36rem;opacity:.85}
+main{max-width:66rem;margin:-4.5rem auto 0;padding:0 1.2rem 3rem;display:grid;gap:1.2rem;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
+.card{background:var(--card);border-radius:1.2rem;padding:1.4rem;box-shadow:0 10px 30px var(--sh)}
+h2{font-size:1.15rem;margin:0 0 .8rem;font-weight:800}
+.presets{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
+button{font:inherit;font-weight:700;color:var(--acc);background:transparent;border:2px solid var(--acc);border-radius:2rem;padding:.3rem .9rem;cursor:pointer;transition:transform .15s,background .15s}
+button:hover{background:var(--line)}button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{margin:1rem 0}
+.row label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.row output{font:800 1.3rem Sora,sans-serif;color:var(--acc)}
+.hint{font-size:.85rem;color:var(--soft);margin:0}
+input[type=range]{width:100%;accent-color:var(--acc);height:1.5rem}
+.res{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+.ring{--p:0;--c:var(--no);width:9.5rem;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);transition:background .3s}
+.ring div{width:82%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;align-content:center}
+.ring b{font:800 1.65rem/1 Sora,sans-serif}.ring span{font-size:.8rem;color:var(--soft)}
+.verdict{font:800 1.7rem/1.15 Sora,sans-serif;color:var(--c,var(--no));margin:0}
+.verdict.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(1.12);opacity:.4}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.verdict.pop{animation:none}}
+.risk{margin:.3rem 0 0;color:var(--soft)}
+.bar{display:grid;grid-template-columns:8rem 1fr;align-items:center;gap:.6rem;font-size:.9rem;margin:.45rem 0}
+.track{position:relative;height:.8rem;background:var(--line);border-radius:1rem}
+.track i{position:absolute;top:0;bottom:0;border-radius:1rem;transition:all .25s}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.4}
+.whatif{display:grid;gap:.7rem}
+.wi{display:flex;justify-content:space-between;gap:1rem;align-items:center;border:2px solid var(--line);border-radius:.9rem;padding:.7rem 1rem}
+.wi strong{font:800 1.1rem Sora,sans-serif;color:var(--ink);white-space:nowrap}
+svg{width:100%;height:auto;display:block}
+.axis{stroke:var(--line);stroke-width:1}.curve{fill:none;stroke:var(--acc);stroke-width:3}
+.dot{fill:var(--no);stroke:var(--card);stroke-width:3}
+.lbl{fill:var(--soft);font-size:11px}
+footer{color:var(--soft);font-size:.85rem}
+@media print{.hero p,.presets,#print{display:none}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<h1>Will this student pass?</h1><p>Maths · Final grade of 10/20 or higher · Classroom demo</p>
+
+</div></header>
+<main>
+<section class="card" aria-label="Student details">
+<h2>1. Describe the student</h2>
+<div class="presets">
+<button type="button" data-p="16,17,3,0,0">High marks</button>
+<button type="button" data-p="11,11,2,0,4">Mid-range</button>
+<button type="button" data-p="5,5,1,2,40">Low marks</button>
+<button type="button" data-p="11,9,4,0,4">Demo row</button></div>
+<div id="rows"></div>
+</section>
+<section class="card" aria-live="polite">
+<h2>2. The prediction</h2>
+<div class="res">
+<div class="ring" id="ring"><div><b id="pct">0%</b><span>model pass score</span></div></div>
+<div><p class="verdict" id="verdict">Loading</p><p class="risk" id="risk"></p></div>
+</div>
+<h2 style="margin-top:1.4rem">What pushed the result?</h2>
+<p class="hint">Right raises the model score. Left lowers it. Bars show weighted inputs relative to training averages.</p>
+<div id="bars"></div>
+</section>
+<section class="card">
+<h2>3. What could change it?</h2>
+<p class="hint">Change one input at a time. Differences are in percentage points. These associations do not show cause and effect.</p>
+<div class="whatif" id="wi" style="margin-top:.7rem"></div>
+</section>
+<section class="card">
+<h2>4. Second term marks and pass chance</h2>
+<p class="hint">Other answers stay fixed. The red dot is this student.</p>
+<svg viewBox="0 0 320 150" id="chart" role="img" aria-label="Chance of passing as second term marks rise"></svg>
+</section>
+<footer class="full wrap" style="width:100%">
+<button id="print" type="button" onclick="window.print()">Print this report</button>
+<p>UCI Student Performance · 395 maths students. Scores are estimates from a class-weighted model. Do not use them to decide a student’s future.</p>
+</footer>
+</main>
+<script>
+const F=[["First term marks","0 to 20",0,20,11],["Second term marks","0 to 20",0,20,11],["Weekly study level","1 is low, 4 is high",1,4,2],["Past course failures","0 to 3",0,3,0],["School absences","0 to 93",0,93,4]];
+const $=id=>document.getElementById(id);
+F.forEach((f,i)=>{
+ $("rows").insertAdjacentHTML("beforeend",`<div class="row"><label for="s${i}">${f[0]}<output id="o${i}">${f[4]}</output></label><input type="range" id="s${i}" min="${f[2]}" max="${f[3]}" value="${f[4]}"><p class="hint">${f[1]}</p></div>`);
+ $("bars").insertAdjacentHTML("beforeend",`<div class="bar"><span>${f[0]}</span><div class="track"><i id="b${i}"></i></div></div>`);
+});
+const sl=F.map((_,i)=>$("s"+i));let last=null;
+fetch("model.json",{cache:"no-store"}).then(r=>r.json()).then(m=>{
+ const prob=v=>{let z=m.bias;v.forEach((x,i)=>z+=m.weights[i]*(x-m.mean[i])/m.scale[i]);return 1/(1+Math.exp(-z))};
+ window.passScore=prob;
+ const lvl=p=>p>=.9?"High model score":p>=.65?"Above the pass threshold":p>.5?"Close call, keep an eye on it":p>=.25?"Below the pass threshold":"Low model score";
+ function run(){
+  const v=sl.map(s=>+s.value),p=prob(v),ok=p>.5,col=ok?"var(--ok)":"var(--no)",pc=+(p*100).toFixed(2);
+  v.forEach((x,i)=>$("o"+i).textContent=x);
+  $("pct").textContent=pc+"%";$("ring").style.setProperty("--p",pc);$("ring").style.setProperty("--c",col);
+  const vd=$("verdict");vd.style.setProperty("--c",col);vd.textContent=ok?"Likely to pass":"At risk of failing";
+  $("risk").textContent=lvl(p);
+  if(last!==ok){vd.classList.remove("pop");void vd.offsetWidth;vd.classList.add("pop");last=ok}
+  v.forEach((x,i)=>{const t=m.weights[i]*(x-m.mean[i])/m.scale[i],w=Math.min(Math.abs(t)/6,1)*50,b=$("b"+i);
+   b.style.width=w+"%";b.style.left=t>=0?"50%":(50-w)+"%";b.style.background=t>=0?"var(--ok)":"var(--no)"});
+  const ideas=[["Two more marks in term 2 (max 20)",1,Math.min(v[1]+2,20)],["Five fewer absences (minimum 0)",4,Math.max(v[4]-5,0)],["Study one level more each week",2,Math.min(v[2]+1,4)]];
+  $("wi").innerHTML=ideas.map(([t,i,nv])=>{if(nv===v[i])return"";const w=v.slice();w[i]=nv;const q=prob(w),d=Math.round((q-p)*100);
+   return `<div class="wi"><span>${t}</span><strong>${Math.round(q*100)}% (${d>=0?"+":""}${d} pp)</strong></div>`}).join("")||"<p class='hint'>No further input changes available.</p>";
+  let d="";for(let k=0;k<=20;k++){const w=v.slice();w[1]=k;d+=(k?"L":"M")+(20+k*14.5)+" "+(10+(1-prob(w))*110)}
+  let g="";[0,5,10,15,20].forEach(k=>g+=`<text class="lbl" x="${20+k*14.5}" y="145" text-anchor="middle">${k}</text>`);
+  $("chart").innerHTML=`<line class="axis" x1="20" y1="120" x2="310" y2="120"/><line class="axis" x1="20" y1="10" x2="310" y2="10"/>${g}<text class="lbl" x="2" y="14">100%</text><text class="lbl" x="8" y="123">0%</text><path class="curve" d="${d}"/><circle class="dot" r="7" cx="${20+v[1]*14.5}" cy="${10+(1-p)*110}"/>`;
+ }
+ sl.forEach(s=>s.addEventListener("input",run));
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{b.dataset.p.split(",").forEach((x,i)=>sl[i].value=x);run()});
+ run();
+}).catch(()=>{$("verdict").textContent="model.json not found. Run through a web server."});
+</script>
+</body></html>
