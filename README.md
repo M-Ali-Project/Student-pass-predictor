@@ -36,7 +36,7 @@ On macOS or Linux use python3.12 -m venv .venv and substitute .venv/bin/python f
 - results.txt includes the confusion matrix and per-class metrics. verify.py checks saved predictions, parameter export and row counts. These consistency checks do not select a model.
 - predict_demo.py reloads the complete Pipeline. Inputs in order are G1, G2, studytime, failures and absences. The web controls require all five values.
 - web/index.html uses the exported scaler, coefficients and intercept to compute the logistic score locally. No API key or backend is needed.
-- VIVA.md covers the sample questions. requirements.txt pins the tested numerical packages.
+
 
 ## Results and limitations
 
