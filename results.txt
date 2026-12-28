@@ -1,0 +1,16 @@
+Train 316 | Test 79
+Best settings: {'model__C': 100, 'model__class_weight': 'balanced'}
+CV accuracy: 0.9208
+Test accuracy: 0.8734
+Always pass baseline: 0.6709
+Rows actual, columns predicted. Order: fail, pass
+[[25  1]
+ [ 9 44]]
+              precision    recall  f1-score   support
+
+        fail     0.7353    0.9615    0.8333        26
+        pass     0.9778    0.8302    0.8980        53
+
+    accuracy                         0.8734        79
+   macro avg     0.8565    0.8959    0.8656        79
+weighted avg     0.8980    0.8734    0.8767        79
