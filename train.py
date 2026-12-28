@@ -36,9 +36,7 @@ def main():
         "bias": float(best["model"].intercept_[0]),
     }
 
-    (ROOT / "web").mkdir(exist_ok=True)
-
-    (ROOT / "web/model.json").write_text(
+    (ROOT / "model.json").write_text(
         json.dumps(params, indent=2, allow_nan=False),
         encoding="utf-8"
     )
